@@ -1,0 +1,33 @@
+name: CI Pipeline
+
+# Робот сработает при каждом пуше в ветку main
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest # Используем чистую виртуальную машину с Linux
+
+    steps:
+      # 1. Забираем код из GitHub в виртуальную машину
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Логинимся в Docker Hub, используя наши секреты
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # 3. Собираем образ и отправляем его в облако
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/tasks-api:latest
